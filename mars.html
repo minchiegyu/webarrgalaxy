@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Solar AR: Mars Experience</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/AR-js-org/AR.js@3.4.3/aframe/build/aframe-ar.js"></script>
+
+<style>
+body { margin:0; font-family:'Poppins',sans-serif; background:radial-gradient(circle at top,#001020,#000000 80%); color:#fff; overflow:hidden; }
+h1{ text-align:center; margin-top:30px; color:#ff4500; text-shadow:0 0 15px rgba(255,69,0,0.6); font-size:2rem; position:relative; z-index:1; }
+#infoSection{ text-align:center; margin:50px auto; width:80%; max-width:600px; background:rgba(0,0,0,0.75); padding:25px 35px; border-radius:20px; box-shadow:0 0 30px rgba(255,69,0,0.5); border:1px solid rgba(255,69,0,0.25); backdrop-filter:blur(8px); position:relative; z-index:1; }
+#infoSection p{ margin:10px 0; font-size:1.1rem; line-height:1.6; }
+.btn{ display:inline-block; background:#ff4500; border:none; color:#fff; font-weight:bold; padding:12px 28px; font-size:1rem; border-radius:10px; cursor:pointer; box-shadow:0 0 25px rgba(255,69,0,0.7); margin:10px; transition:0.3s ease; }
+.btn:hover{ background:#ff7f50; }
+
+#arContainer { position: relative; width:100%; height:100vh; z-index:1; }
+#infoBox{
+    position: fixed;
+    top: 50%;
+    right: 15px;
+    transform: translateY(-50%) translateX(30px);
+    background: rgba(0, 0, 0, 0.85);
+    color: #fff;
+    padding: 22px 28px;
+    border-radius: 15px;
+    font-size: 1rem;
+    width: 280px;
+    opacity: 0;
+    pointer-events: none;
+    border: 2px solid #ff4500;
+    box-shadow: 0 0 10px #ff4500, 0 0 25px #ff4500, inset 0 0 15px rgba(255,69,0,0.12);
+    transition: opacity 0.45s ease, transform 0.45s ease;
+    z-index: 9999;
+}
+#infoBox.show { opacity: 1; transform: translateY(-50%) translateX(0); pointer-events: auto; }
+#infoBox h3{ margin-top:0; color:#ff4500; text-shadow: 0 0 10px rgba(255,69,0,0.6); }
+#infoBox p{ margin:6px 0; }
+#toggleBoxLang{ margin-top:10px; display:block; width:100%; padding:6px 10px; border:none; border-radius:8px; background:#ff4500; font-weight:bold; cursor:pointer; }
+
+#arMusicBtn{
+    position: absolute;
+    left: 15px;
+    bottom: 25px;
+    padding: 14px 22px;
+    background: #ff4500;
+    color: white;
+    font-weight: bold;
+    border-radius: 12px;
+    cursor: pointer;
+    z-index: 999;
+    display: none;
+    box-shadow: 0 0 15px #ff4500;
+    border: none;
+    transition: 0.3s ease;
+}
+#arMusicBtn:hover{ background:#ff7f50; box-shadow: 0 0 25px #ff4500; }
+
+#loadingOverlay{ display:none; position:fixed; inset:0; background:rgba(0,16,26,0.95); color:#ff4500; font-size:1.2rem; text-align:center; padding-top:40vh; z-index:9999; }
+</style>
+</head>
+<body>
+
+<h1>🔴 Welcome to Solar AR: Mars Experience</h1>
+
+<div id="infoSection">
+  <p id="planetText"><strong>Planet:</strong> Mars</p>
+  <p id="distanceText"><strong>Distance from Sun:</strong> 227.9 million km</p>
+  <p id="rotationText"><strong>Rotation Period:</strong> 24.6 hours</p>
+  <p id="descriptionText"><strong>Description:</strong> Mars is the fourth planet from the Sun, known as the Red Planet. It has deserts, valleys, and polar ice caps.</p>
+  <button class="btn" id="toggleLangBtn">Switch to Malay</button>
+  <button class="btn" id="startScanBtn">Start AR Scan 🚀</button>
+  <button class="btn" onclick="window.location.href='index.html'">Back to Homepage</button>
+</div>
+
+<div id="arContainer"></div>
+
+<div id="infoBox" aria-hidden="true">
+  <h3 id="boxTitle">🔴 Mars</h3>
+  <p id="boxDistance"><strong>Distance from Sun:</strong> 227.9 million km</p>
+  <p id="boxRotation"><strong>Rotation Period:</strong> 24.6 hours</p>
+  <p id="boxDiameter"><strong>Diameter:</strong> 6,779 km</p>
+  <p id="boxFun"><strong>Fun Fact:</strong> Mars has the tallest volcano in the Solar System called Olympus Mons.</p>
+  <button id="toggleBoxLang">Switch to Malay</button>
+</div>
+
+<audio id="voiceover" src="/assets/sound/marikhv.mp3" preload="auto"></audio>
+<button id="arMusicBtn">Play Voiceover 🎵</button>
+<div id="loadingOverlay">🎥 Initializing Camera... Please allow access.</div>
+
+<script>
+// Language toggle
+const planetText=document.getElementById('planetText');
+const distanceText=document.getElementById('distanceText');
+const rotationText=document.getElementById('rotationText');
+const descriptionText=document.getElementById('descriptionText');
+const toggleBtn=document.getElementById('toggleLangBtn');
+let isEnglish=true;
+toggleBtn.addEventListener('click',()=>{
+  if(isEnglish){
+    planetText.innerHTML="<strong>Planet:</strong> Marikh";
+    distanceText.innerHTML="<strong>Jarak dari Matahari:</strong> 227.9 juta km";
+    rotationText.innerHTML="<strong>Tempoh Putaran:</strong> 24.6 jam";
+    descriptionText.innerHTML="<strong>Deskripsi:</strong> Marikh ialah planet keempat dari Matahari, dikenali sebagai Planet Merah. Ia mempunyai padang pasir, lembah, dan kutub ais.";
+    toggleBtn.innerText="Switch to English";
+    isEnglish=false;
+  } else{
+    planetText.innerHTML="<strong>Planet:</strong> Mars";
+    distanceText.innerHTML="<strong>Distance from Sun:</strong> 227.9 million km";
+    rotationText.innerHTML="<strong>Rotation Period:</strong> 24.6 hours";
+    descriptionText.innerHTML="<strong>Description:</strong> Mars is the fourth planet from the Sun, known as the Red Planet. It has deserts, valleys, and polar ice caps.";
+    toggleBtn.innerText="Switch to Malay";
+    isEnglish=true;
+  }
+});
+
+// Start AR
+const startBtn=document.getElementById('startScanBtn');
+const infoSection=document.getElementById('infoSection');
+const arContainer=document.getElementById('arContainer');
+const loadingOverlay=document.getElementById('loadingOverlay');
+const infoBox=document.getElementById('infoBox');
+const musicBtn=document.getElementById("arMusicBtn");
+const voiceover=document.getElementById("voiceover");
+let isPlaying=false;
+
+startBtn.addEventListener('click',()=>{
+  infoSection.style.display='none';
+  document.querySelector('h1').innerText="📸 Point your camera at the Mars marker!";
+  loadingOverlay.style.display='block';
+
+  arContainer.innerHTML = `
+    <a-scene embedded vr-mode-ui="enabled: false" renderer="logarithmicDepthBuffer: true;"
+      arjs="sourceType: webcam; detectionMode: mono; debugUIEnabled: false;">
+      <a-assets>
+        <a-asset-item id="marsModel" src="/assets/model/marsnewer.glb"></a-asset-item>
+      </a-assets>
+
+      <a-marker id="myMarker" type="pattern" url="/assets/markers/M.patt">
+        <a-entity light="type: ambient; color: #ffffff; intensity: 1.2"></a-entity>
+        <a-entity light="type: directional; color: #ffffff; intensity: 0.8" position="1 1 1"></a-entity>
+        <a-entity id="mars" gltf-model="#marsModel" scale="0.6 0.6 0.6" position="0 0 0"
+          rotation="0 0 0" animation="property: rotation; to: 0 360 0; loop: true; dur: 12000"></a-entity>
+      </a-marker>
+
+      <a-entity camera="fov:75" position="0 0 0"></a-entity>
+    </a-scene>
+  `;
+
+  const sceneEl = arContainer.querySelector('a-scene');
+  sceneEl.addEventListener('renderstart', () => {
+    loadingOverlay.style.display='none';
+    arContainer.style.display='block';
+    const marker = sceneEl.querySelector('#myMarker');
+
+    // Voiceover button
+    musicBtn.style.display="block";
+    musicBtn.addEventListener('click',()=>{
+      if(!isPlaying){ voiceover.currentTime=0; voiceover.play(); isPlaying=true; musicBtn.innerText="Pause Voiceover ⏸️"; }
+      else{ voiceover.pause(); voiceover.currentTime=0; isPlaying=false; musicBtn.innerText="Play Voiceover 🎵"; }
+    });
+
+    if(marker){
+      marker.addEventListener('markerFound',()=>{ infoBox.classList.add('show'); });
+      marker.addEventListener('markerLost',()=>{ infoBox.classList.remove('show'); if(isPlaying){ voiceover.pause(); voiceover.currentTime=0; isPlaying=false; musicBtn.innerText="Play Voiceover 🎵"; } });
+    }
+
+    const toggleBoxLangBtn = document.getElementById('toggleBoxLang');
+    let boxEnglish = true;
+    toggleBoxLangBtn.addEventListener('click', ()=> {
+      const boxTitle=document.getElementById('boxTitle');
+      const boxDistance=document.getElementById('boxDistance');
+      const boxRotation=document.getElementById('boxRotation');
+      const boxDiameter=document.getElementById('boxDiameter');
+      const boxFun=document.getElementById('boxFun');
+      if(boxEnglish){
+        boxTitle.textContent='🔴 Marikh';
+        boxDistance.innerHTML='<strong>Jarak dari Matahari:</strong> 227.9 juta km';
+        boxRotation.innerHTML='<strong>Tempoh Putaran:</strong> 24.6 jam';
+        boxDiameter.innerHTML='<strong>Diameter:</strong> 6,779 km';
+        boxFun.innerHTML='<strong>Fakta Menarik:</strong> Marikh mempunyai gunung berapi tertinggi dalam Sistem Suria iaitu Olympus Mons.';
+        toggleBoxLangBtn.textContent='Switch to English';
+        boxEnglish=false;
+      } else{
+        boxTitle.textContent='🔴 Mars';
+        boxDistance.innerHTML='<strong>Distance from Sun:</strong> 227.9 million km';
+        boxRotation.innerHTML='<strong>Rotation Period:</strong> 24.6 hours';
+        boxDiameter.innerHTML='<strong>Diameter:</strong> 6,779 km';
+        boxFun.innerHTML='<strong>Fun Fact:</strong> Mars has the tallest volcano in the Solar System called Olympus Mons.';
+        toggleBoxLangBtn.textContent='Switch to Malay';
+        boxEnglish=true;
+      }
+    });
+  });
+
+  setTimeout(()=>{ if(loadingOverlay.style.display==='block'){ loadingOverlay.style.display='none'; arContainer.style.display='block'; } },7000);
+});
+</script>
+</body>
+</html>
